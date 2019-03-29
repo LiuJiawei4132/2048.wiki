@@ -170,9 +170,9 @@ public void initView() {
 * 接下来我们就要给瓦片画个背景啦
 ```java
     class GameBoard extends JPanel {
-        private static final int GAP_TILE = 16; //瓦片之间间隙
+        private static final int GAP_TILE = 16; // 4×80 = 320 间隙大小为 (400 - 320)/5 = 16
         private static final int ARC_TILE = 16; //瓦片圆角弧度
-        private static final int SIZE_TILE = 80;//瓦片的大小 (4×80 = 320 间隙大小为 (400 - 320)/5 = 16)
+        private static final int SIZE_TILE = 80;//瓦片的大小 
 
         @Override
         public void paint(Graphics g) { 
@@ -188,11 +188,13 @@ public void initView() {
             g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,
                     RenderingHints.VALUE_ANTIALIAS_ON); // 为画笔加上抗锯齿特效
             g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL,
-                    RenderingHints.VALUE_STROKE_NORMALIZE); // 
+                    RenderingHints.VALUE_STROKE_NORMALIZE); // 笔划规范化控制提示值——几何形状应当规范化
             Tile tile = tiles[i][j];
             // 瓦片背景色
-            g.setColor(tile.getBackground());
-            g.fillRoundRect(GAP_TILE + (GAP_TILE + SIZE_TILE) * j
+            g.setColor(tile.getBackground()); 
+            // 绘制圆角矩形
+            //fillRoundRect(int x, int y, int width, int height, int arcWidth, int arcHeight);
+            g.fillRoundRect(GAP_TILE + (GAP_TILE + SIZE_TILE) * j // 位置 = 间距 + (瓦片大小 + 间距 * 位置) 
                         , GAP_TILE + (GAP_TILE + SIZE_TILE) * i
                         , SIZE_TILE, SIZE_TILE, ARC_TILE, ARC_TILE);
             // 字体颜色
@@ -200,13 +202,12 @@ public void initView() {
             Font font = tile.getFont();
             g.setFont(font);
             FontMetrics fms = getFontMetrics(font);
-            String value = String.valueOf(tile.value);
-            g.drawString(value, GAP_TILE + (GAP_TILE + SIZE_TILE) * j
-                    + (SIZE_TILE - fms.stringWidth(value)) / 2
+            String value = String.valueOf(tile.value); // 将int转化成String
+            g.drawString(value, GAP_TILE + (GAP_TILE + SIZE_TILE) * j 
+                    + (SIZE_TILE - fms.stringWidth(value)) / 2 // 数值横坐标位置 = 瓦片位置 + (瓦片大小 + 字体长度) / 2
                     ,GAP_TILE + (GAP_TILE + SIZE_TILE) * i
                     + (SIZE_TILE - fms.getAscent() - fms.getDescent()) / 2
                     + fms.getAscent());
-            tiles[i][j].isMerge = false;
         }
     }
 ```
