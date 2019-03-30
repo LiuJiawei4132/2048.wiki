@@ -211,7 +211,8 @@ public void initView() {
         }
     }
 ```
-
+> 效果如下  
+![2048-3](https://github.com/LiuJiawei4132/2048/blob/master/photo/%E6%95%88%E6%9E%9C%E5%9B%BE-3.JPG)
 ```
 
 # Model（模型）
