@@ -212,8 +212,203 @@ public void initView() {
     }
 ```
 > 效果如下  
-![2048-3](https://github.com/LiuJiawei4132/2048/blob/master/photo/%E6%95%88%E6%9E%9C%E5%9B%BE-3.JPG)
-```
+![2048-3](https://github.com/LiuJiawei4132/2048/blob/master/photo/%E6%95%88%E6%9E%9C%E5%9B%BE-3.JPG)  
+  
+那么2048游戏的界面就画好啦，接下来就需要根据游戏规则实现功能啦  
 
-# Model（模型）
-* 按下方向键时的合并算法
+# 第二步完成的功能：实现游戏初始化
+1. 随机生成两个瓦片
+2. 瓦片数值为 2 or 4
+```java
+    class GameBoard extends JPanel {
+        private Tile[][] tiles = new Tile[4][4];
+        private boolean isEnd;
+        private boolean isMove;
+
+        public void createTile() { // 生成一个瓦片
+            List<Tile> tileList = getBlankTile(); // 获取数值为0的瓦片列表
+            if (!tileList.isEmpty()) { // 如果不为空
+                Random random = new Random();
+                int index = random.nextInt(tileList.size()); // 随机选取列表中的一个瓦片
+                tileList.get(index).value = random.nextInt(100) > 50 ? 2 : 4; // 为其赋值(2 or 4)
+            }
+        }
+
+        public List<Tile> getBlankTile() { // 获取空瓦片
+            List<Tile> list = new ArrayList<Tile>();
+            for (int i = 0; i < 4; i++) {
+                for (int j = 0; j < 4; j++) {
+                    if (tiles[i][j].value == 0)
+                        list.add(tiles[i][j]);
+                }
+            }
+            return list;
+        }
+
+        public GameBoard() {
+            initGame();
+        }
+
+        public void initGame() {
+            for (int i = 0; i < 4; i++) {
+                for (int j = 0; j < 4; j++) {
+                    tiles[i][j] = new Tile();
+                }
+            }
+
+            score = 0; // 初始化分数
+            createTile(); // 随机生成瓦片
+            createTile();
+
+            lscore.setText("0"); // 分数为0
+            isMove = false; // 初始化游戏状态
+            isEnd = false;
+        }
+    }
+```
+> 效果如下  
+![2048-4](https://github.com/LiuJiawei4132/2048/blob/master/photo/%E6%95%88%E6%9E%9C%E5%9B%BE-4.JPG)
+# 第三步完成的功能：实现游戏功能
+1. 实现瓦片移动、合并、生成
+```java
+    class GameBoard extends JPanel implements KeyListener { // 在此基础上添加监听类
+        public GameBoard() {
+            initGame();
+            addKeyListener(this); // 初始化添加键盘监听事件
+        }
+
+        @Override
+        public void keyPressed(KeyEvent e) {
+            switch (e.getKeyCode()) {
+                case KeyEvent.VK_ESCAPE: // Esc按键初始化
+                    initGame();
+                    break;
+                case KeyEvent.VK_UP: // 方向键up
+                    moveUp(); // 移动方法
+                    movedCreateTile(); // 移动后生成瓦片
+                    isGameOver(); // 判断游戏是否结束
+                    break;
+                // 这里只举例 up键
+            }
+            repaint();
+        }
+
+        public boolean moveUp() {
+            for (int i = 0; i < 4; i++) {
+                for (int j = 1; j < 4; j++) {
+                    // 判断当前瓦片数值不能为空，前一个瓦片不能是合并瓦片，不能是瓦片的边界
+                    for (int k = j; k > 0 && tiles[k][i].value != 0 && !tiles[k-1][i].isMerge; k--) {
+                        if (tiles[k-1][i].value == 0) {
+                            doMove(tiles[k-1][i], tiles[k][i]);
+                        } else if (tiles[k-1][i].value == tiles[k][i].value) {
+                            doMerge(tiles[k-1][i], tiles[k][i]);
+                            break;
+                        }
+                    }
+                }
+            }
+            return isMove;
+        }
+        public void doMove(Tile fir, Tile sec) {
+            fir.swap(sec);
+            sec.clearData();
+            isMove = true;
+        }
+
+        public void doMerge(Tile fir, Tile sec) {
+            fir.value = fir.value << 1; 
+            fir.isMerge = true;
+            sec.clearData();
+            score += fir.value;
+            isMove = true;
+        }
+        public void movedCreateTile() { // 生成瓦片
+            if (isMove) {
+                createTile();
+            ·    isMove = false;
+            }
+        }
+        @Override
+        public void keyTyped(KeyEvent e) {
+
+        }
+
+        @Override
+        public void keyReleased(KeyEvent e) {
+
+        }
+```
+2. 判断游戏是否结束并打印提示语
+```java
+        public void isGameOver() {
+            lscore.setText("" + score);·
+
+            if (!getBlankTile().isEmpty()) {
+                return;
+            }
+
+            for (int i = 0; i < 4; i++) {
+                for (int j = 3; j > 0; j--) {
+                    if (tiles[j-1][i].value == tiles[j][i].value || tiles[i][j-1].value == tiles[i][j].value)
+                        return;
+                }
+            }
+            isEnd = true;
+        }
+        @Override
+        public void paint(Graphics g) { // 添加
+            // 在paint方法原有上添加功能
+            if (isEnd) {
+                g.setColor(new Color(255,255,255,180));
+                g.fillRect(0, 0, getWidth(), getHeight());
+                g.setColor(new Color(0x3d79ca));
+                g.setFont(fonts[0]);
+                FontMetrics fms = getFontMetrics(fonts[0]);
+                String value = "Game over";
+                String score = "SCORE:" + Window.score;
+                g.drawString(value, (getWidth() - fms.stringWidth(value)) / 2 , getHeight() / 3);
+                g.drawString(score + "", (getWidth() - fms.stringWidth(score)) / 2, getHeight() / 2 + getHeight() / 4);
+            }
+        }
+```
+> 效果如下  
+![2048-5](https://github.com/LiuJiawei4132/2048/blob/master/photo/%E6%95%88%E6%9E%9C%E5%9B%BE-5.JPG)
+
+# 总结
+2048小游戏的代码虽然不多，但是要做到分配好功能和类也还是一件不容易的事情。每个类要有他特有的功能，这个类需要完成什么功能，哪些功能可以做成一个方法，例如getBlankTile()方法，它返回数值为空的瓦片列表。我以前的想法一定是将他和createTile()方法合并起来，并不会考虑到哪里还会再次用到这个方法。还有的就是列表的使用，在看完列表的功能后我也并没有想过到底又哪些运用到它的地方，那么生成随机瓦片的画风一定是随机在二维数组中抽一个瓦片，判断它数值是否为0，如果不是就继续判断下去，直到没有空的瓦片。现在想想我还是真的蠢哈哈哈哈。而这里它的做法是，创建一个容器，将所有空的瓦片添加到列表中，要生成的瓦片就在这个容器里面抓，真是太棒了。类似的功能还有很多很多，这些都是我写代码时不曾注意到的地方。
+```java
+        public void createTile() {
+            List<Tile> tileList = getBlankTile();
+            if (!tileList.isEmpty()) {
+                Random random = new Random();
+                int index = random.nextInt(tileList.size());
+                tileList.get(index).value = random.nextInt(100) > 50 ? 2 : 4;
+            }
+        }
+
+        public List<Tile> getBlankTile() {
+            List<Tile> list = new ArrayList<Tile>();
+            for (int i = 0; i < 4; i++) {
+                for (int j = 0; j < 4; j++) {
+                    if (tiles[i][j].value == 0)
+                        list.add(tiles[i][j]);
+                }
+            }
+            return list;
+        }
+        public void isGameOver() {
+            lscore.setText("" + score);
+
+            if (!getBlankTile().isEmpty()) {
+                return;
+            }
+
+            for (int i = 0; i < 4; i++) {
+                for (int j = 3; j > 0; j--) {
+                    if (tiles[j-1][i].value == tiles[j][i].value || tiles[i][j-1].value == tiles[i][j].value)
+                        return;
+                }
+            }
+            isEnd = true;
+        }
+```
