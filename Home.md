@@ -4,7 +4,7 @@
 最后的再加入控制器调试。最关键的内容还是瓦片的合并算法以及类的设计。  
   
 > 效果如下：   
-![](https://github.com/LiuJiawei4132/2048/blob/master/photo/2048%E6%95%88%E6%9E%9C%E5%9B%BE-2.JPG)
+![](https://github.com/LiuJiawei4132/Blog/blob/master/image/%E6%95%88%E6%9E%9C%E5%9B%BE-1.JPG)
 ## 需要使用到的类
 * javax.swing.  
      + JFrame 窗口
@@ -93,7 +93,7 @@ public void initView() {
 }
 ```
 > 效果如下:   
-![效果图-1](https://github.com/LiuJiawei4132/2048/blob/master/photo/2048-1.png)  
+![](https://github.com/LiuJiawei4132/Blog/blob/master/image/%E6%95%88%E6%9E%9C%E5%9B%BE-2.png)  
 * 接下来就要考虑Tile的类该怎么写了
 先想好Tile所具有的属性，例如每个Tile的数值、Tile是否已经合成了、Tile该如何初始化？ 
 ```java
@@ -212,7 +212,7 @@ public void initView() {
     }
 ```
 > 效果如下  
-![2048-3](https://github.com/LiuJiawei4132/2048/blob/master/photo/%E6%95%88%E6%9E%9C%E5%9B%BE-3.JPG)  
+![](https://github.com/LiuJiawei4132/Blog/blob/master/image/%E6%95%88%E6%9E%9C%E5%9B%BE-3.JPG)  
   
 那么2048游戏的界面就画好啦，接下来就需要根据游戏规则实现功能啦  
 
@@ -267,7 +267,7 @@ public void initView() {
     }
 ```
 > 效果如下  
-![2048-4](https://github.com/LiuJiawei4132/2048/blob/master/photo/%E6%95%88%E6%9E%9C%E5%9B%BE-4.JPG)
+![](https://github.com/LiuJiawei4132/Blog/blob/master/image/%E6%95%88%E6%9E%9C%E5%9B%BE-4.JPG)
 # 第三步完成的功能：实现游戏功能
 1. 实现瓦片移动、合并、生成
 ```java
@@ -372,7 +372,7 @@ public void initView() {
         }
 ```
 > 效果如下  
-![2048-5](https://github.com/LiuJiawei4132/2048/blob/master/photo/%E6%95%88%E6%9E%9C%E5%9B%BE-5.JPG)
+![2048-5](https://github.com/LiuJiawei4132/Blog/blob/master/image/%E6%95%88%E6%9E%9C%E5%9B%BE-5.JPG)
 
 ***
 # 总结
